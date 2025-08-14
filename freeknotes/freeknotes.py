@@ -2,6 +2,7 @@
 
 from .utils.get_value import get_value
 
+
 def print_splash():
     splash = r"""
 
@@ -16,6 +17,7 @@ def print_splash():
 """
     print(splash)
     
+
 def print_border(char="=", width=80):
     """Prints a border of the given character and width."""
     print(char * width)
@@ -43,14 +45,14 @@ HEADER_2 = "header_2"
 AUTHOR = "author"
 
 
-
 resources = {
     "default": {
         HEADER_1: "Welcome to the FreekNotes Frequency Conversion Tool\nFreekNotes",
-        HEADER_2: "Converts frequencies between 100 - 1000 into corresponding notes.",
+        HEADER_2: "Converts frequencies into corresponding notes.",
         AUTHOR: "Pavle Džakula, 2025, GPLv3",
     },
 }
+
 
 def show_headers():
     print_splash()
@@ -58,6 +60,7 @@ def show_headers():
     print_header(resources["default"][HEADER_2], width=80)
     print_author(resources["default"][AUTHOR])
     print_border()
+
 
 FREQUENCIES = {
     # Octave 3
@@ -101,11 +104,13 @@ FREQUENCIES = {
     987.77: "B5",
 }
 
+
 def classify_freq(freq):
     for key, note in FREQUENCIES.items():
         if abs(key - freq) <= 1:
             return note
     return None
+
 
 def classify_freq2(freq, octave):
     BASE_OCTAVE = 4
@@ -117,6 +122,7 @@ def classify_freq2(freq, octave):
         if abs(freq_oct - freq) <= tolerance:
             return note.replace("4", str(octave))
     return None
+
 
 def find_octave(freq):
     if freq <= 0:
@@ -138,34 +144,64 @@ def find_octave(freq):
         return octave
     return BASE_OCTAVE
 
+
 def calc_note_dist(freq):
     best_freq = min(FREQUENCIES.keys(), key=lambda f: abs(f - freq))
     min_dist = abs(best_freq - freq)
     return min_dist, best_freq
 
+
 def is_too_low(freq, best_freq):
     return freq < best_freq
+
 
 def below_or_above(low):
     return "below" if low else "above"
 
+
+def make_report():
+    print("\n--- Notes & Frequencies ---")
+    for note, freq in FREQUENCIES.items():
+        print(f"{note}: {freq} Hz")
+    print("30 * -\n")
+
+
 def main():
     show_headers()
-    prompt = "Accepted frequencies are between 100 and 1000\nEnter the desired frequency to find the closest corresponding note:\t"
-    try:
-        freq = get_value(prompt, lower=100.0, upper=1000.0, convert_type=float)
-    except ValueError as e:
-        print(f"Error: {e}")
-        return
-    octave = find_octave(freq)
-    note = classify_freq(freq)
-    if note is None:
-        min_dist, best_freq = calc_note_dist(freq)
-        note = classify_freq2(best_freq, octave)
-        low = is_too_low(freq, best_freq)
-        print(f"The nearest note to {freq}Hz is {note}, {below_or_above(low)} by {min_dist:.2f}Hz.")
-    else:
-        print(f"The frequency {freq}Hz corresponds exactly to the note {note}.")
+    prompt = (
+        "Accepted frequencies are between 100 and 1000\n"
+        "Enter the desired frequency to find the closest corresponding note\n"
+        "(or 'q' to quit, 'r' for report):\t"
+    )
+    while True:
+        raw = get_value(prompt, convert_type=str).strip().lower()
+
+        if raw == "q":
+            print("Goodbye!")
+            break
+        if raw == "r":
+            make_report()
+            continue
+
+        try:
+            freq = float(raw)
+            if not (100.0 <= freq <= 1000.0):
+                raise ValueError("Frequency out of range.")
+        except ValueError as e:
+            print(f"Error: {e}")
+            continue
+
+        octave = find_octave(freq)
+        note = classify_freq(freq)
+        if note is None:
+            min_dist, best_freq = calc_note_dist(freq)
+            note = classify_freq2(best_freq, octave)
+            low = is_too_low(freq, best_freq)
+            print(f"The nearest note to {freq}Hz is {note}, {below_or_above(low)} by {min_dist:.2f}Hz.")
+        else:
+            print(f"The frequency {freq}Hz corresponds exactly to the note {note}.")
+
+
 
 if __name__ == "__main__":
     main()
