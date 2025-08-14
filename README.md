@@ -15,7 +15,6 @@ It uses a simple matching algorithm with tolerance handling to identify exact ma
 
 ## Features
 
-- s
 - Exact note matching — Recognizes standard A440-based tuning.
 - Nearest note detection — Finds the closest pitch when an exact match isn't possible.
 - Octave-aware — Calculates and adjusts for different octaves automatically.
